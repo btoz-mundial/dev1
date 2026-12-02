@@ -134,7 +134,7 @@
       </div>
       <div style="text-align:right;"><div style="font-size:11px;" class="muted"><span id="next-match">—</span> cierra en</div><div id="count" class="count">—</div></div>
     </div>
-    <h1 id="greeting">Hola</h1>
+    <h1 id="greeting" aria-live="polite">Identificando…</h1>
     <a id="profile-link" hidden>Ir a mi perfil →</a>
     <div class="info"><span data-ic="lock-open" data-sz="17" data-col="#6FE9DD"></span><span>Puedes editar cada partido hasta 10 min antes de su inicio</span></div>
     <div class="info sub"><span data-ic="eye-off" data-sz="15" data-col="#6B7280"></span><span>tus picks son confidenciales hasta el cierre</span></div>
@@ -150,9 +150,9 @@
     </div>
     <div id="picks-skeleton" style="padding:36px 12px;display:flex;flex-direction:column;align-items:center;gap:14px;">
       <div class="spinner"></div>
-      <span style="font-size:13px;color:#9BA3AE;">cargando tus predicciones…</span>
+      <span id="startup-progress" role="status" style="font-size:13px;color:#9BA3AE;">Cargando tus predicciones…</span>
     </div>
-    <div id="picks-content" style="opacity:0;transition:opacity .35s ease;">
+    <div id="picks-content" inert style="opacity:0;transition:opacity .35s ease;">
       <div class="group" id="group-open">
         <div class="ghead" data-target="open-body"><span data-ic="lock-open" data-sz="15" data-col="#6FE9DD"></span><span class="glabel">abiertos</span><span class="gcount" id="cnt-open">0</span><span class="chevbtn"><span data-ic="chevron-down" data-sz="16"></span></span></div>
         <div class="gbody" id="open-body"></div>
@@ -167,14 +167,15 @@
   </div>
 
   <div class="pad" style="padding-top:6px;padding-bottom:6px;">
-    <button id="send" class="send">Enviar predicciones</button>
-    <div id="status" class="status"></div>
+    <button id="send" class="send" disabled>Enviar predicciones</button>
+    <button id="retry-identification" class="send" hidden>Reintentar identificación</button>
+    <div id="status" class="status" role="status"></div>
   </div>
   <p class="disclaimer">BETZ no está afiliada ni patrocinada por la NFL. Los nombres y colores pertenecen a sus respectivos equipos.</p>
 
 </div>
 
-<script src="betz_bootstrap.js"></script>
+<script src="betz_bootstrap.js?v=dev1-identity-recovery"></script>
 <script>
 //--------------------------------------------------------------
 // 1. Config  (por AMBIENTE vía betz-runtime.json — no editar aquí)
@@ -190,12 +191,11 @@ var PERIOD_ID       = "REG-1";     // solo fallback local; runtime define la jor
 var ACTIVE_PERIOD_ID = PERIOD_ID;
 var VIEW_PERIOD_ID = PERIOD_ID;     // puede ser una jornada previa en modo consulta
 var TOKEN = "";
-var DISPLAY_NAME = "Invitado";
+var DISPLAY_NAME = "";
 var CAPTURE_READY = false;
+var PICKS_READY = false;
 var CAPTURE_BLOCK_REASON = "";
 var ACTIVE_ENVIRONMENT = "";
-
-document.getElementById("greeting").textContent = "Hola, " + DISPLAY_NAME;
 
 //--------------------------------------------------------------
 // 2. Bootstrap seguro (handshake de ambiente antes del token)
@@ -209,7 +209,7 @@ function captureBlockedMessage(){
     DEPLOYMENT_MISMATCH: "el identificador del receptor no coincide",
     PERIOD_UNSUPPORTED: "el receptor no soporta este periodo",
     URL_SANITIZATION_FAILED: "no se pudo limpiar tu enlace; recarga desde tu enlace personal",
-    NO_STORED_TOKEN: "abre tu enlace personal con ?k=TU_LLAVE",
+    NO_STORED_TOKEN: "Abre tu enlace personal para ver tus predicciones.",
     RENDER_PERIOD_MISMATCH: "recarga: el periodo del receptor difiere del mostrado",
     BOOTSTRAP_ERROR: "captura no disponible: verifica tu configuración"
   };
@@ -229,9 +229,6 @@ function hideEnvBanner(){ var el=document.getElementById("cfgwarn"); if (el) el.
 function applyBootstrap(result){
   ACTIVE_ENVIRONMENT = result.environment || "";
   setEnvBadge(ACTIVE_ENVIRONMENT);
-  if (result.display_name){ DISPLAY_NAME = result.display_name; document.getElementById("greeting").textContent = "Hola, " + DISPLAY_NAME; }
-  if (result.status === "BLOCKED"){ CAPTURE_READY=false; CAPTURE_BLOCK_REASON=result.reason || "BOOTSTRAP_ERROR"; showEnvBanner(captureBlockedMessage()); return; }
-
   // El runtime es la única fuente de la jornada activa. ?semana solo permite
   // consultar periodos anteriores; nunca cambia el periodo de captura.
   ACTIVE_PERIOD_ID = result.period_id || PERIOD_ID;
@@ -243,13 +240,6 @@ function applyBootstrap(result){
   TOKEN = result.token || "";
   renderPeriod(VIEW_PERIOD_ID);
 
-  if (result.status === "READY" && TOKEN && VIEW_PERIOD_ID === ACTIVE_PERIOD_ID){
-    CAPTURE_READY=true; CAPTURE_BLOCK_REASON=""; hideEnvBanner();
-  } else if (result.status === "READY" && TOKEN) {
-    CAPTURE_READY=false; CAPTURE_BLOCK_REASON=""; hideEnvBanner();
-  } else {
-    CAPTURE_READY=false; CAPTURE_BLOCK_REASON=result.reason || "NO_STORED_TOKEN"; showEnvBanner(captureBlockedMessage());
-  }
 }
 
 //--------------------------------------------------------------
@@ -580,51 +570,60 @@ function showProjectionPending(out){ lastSent = fmt(out.received_at); acceptCurr
 // receptor responde con postMessageOutput_ (HTML que hace
 // parent.postMessage). El receptor ya trae XFrameOptionsMode.ALLOWALL
 // y parseRequest_ ya acepta el payload como campo de formulario.
-// Single-flight: encadenamos las peticiones para que solo haya una en
-// vuelo, así el mensaje entrante no puede confundirse de petición.
+// Cada POST usa su propio iframe y un identificador que el receptor devuelve.
 //--------------------------------------------------------------
 var RECEIVER_TIMEOUT_MS = 15000;
-var __betzFrame = null;
-var __betzFrameSeq = 0;
 var __betzChain = Promise.resolve();
 
-function betzFrame(){
-  // Google replaces the iframe document with its Apps Script wrapper. Reusing
-  // that browsing context can lose the target name on the next POST, so every
-  // single-flight request gets a fresh, uniquely named iframe.
-  if (__betzFrame && __betzFrame.parentNode) __betzFrame.parentNode.removeChild(__betzFrame);
+function receiverRequestId(){
+  return Array.from(window.crypto.getRandomValues(new Uint8Array(16)), function(byte){
+    return byte.toString(16).padStart(2, "0");
+  }).join("");
+}
+
+function betzFrame(requestId){
   var f = document.createElement("iframe");
-  __betzFrameSeq += 1;
-  f.name = "betz_receiver_frame_" + __betzFrameSeq;
+  f.name = "betz_receiver_frame_" + requestId;
   f.style.display = "none";
   f.setAttribute("aria-hidden", "true");
   f.setAttribute("title", "receptor");
   document.body.appendChild(f);
-  __betzFrame = f;
   return f;
+}
+
+function isFromReceiverFrame(source, frame){
+  // Apps Script puede responder desde un frame anidado de otro origen.
+  try {
+    while (source && source !== window){
+      if (source === frame.contentWindow) return true;
+      if (source === source.parent) break;
+      source = source.parent;
+    }
+  } catch (error) {}
+  return false;
 }
 
 function betzSend(body, urlOverride){
   return new Promise(function(resolve, reject){
     var action = urlOverride || APPS_SCRIPT_URL;
     if (!action){ reject(new Error("NO_ENDPOINT")); return; }
-    var frame = betzFrame();
+    var requestId = receiverRequestId();
+    var frame = betzFrame(requestId);
     var form = null;
     var settled = false;
     function cleanup(){
       window.removeEventListener("message", onMsg);
       clearTimeout(timer);
       if (form && form.parentNode) form.parentNode.removeChild(form);
-      if (frame && frame.parentNode) frame.parentNode.removeChild(frame);
-      if (__betzFrame === frame) __betzFrame = null;
+      if (frame.parentNode) frame.parentNode.removeChild(frame);
     }
     function onMsg(ev){
       if (settled) return;
       var d = ev.data;
-      // HtmlService corre nuestro HTML en un iframe SANDBOX anidado de Google, así que
-      // ev.source NO es frame.contentWindow. Identificamos la respuesta por su marca
-      // __betz (el receptor la envuelve) e ignoramos el chatter interno del sandbox.
-      if (!d || d.__betz !== true) return;
+      // El receptor legado de Dev1 no devuelve request_id. En ambos casos
+      // la respuesta debe venir del iframe exclusivo de esta solicitud.
+      if (!d || d.__betz !== true || (d.request_id !== undefined && d.request_id !== requestId) ||
+          !isFromReceiverFrame(ev.source, frame)) return;
       settled = true; cleanup(); resolve(d.data);
     }
     var timer = setTimeout(function(){
@@ -642,8 +641,14 @@ function betzSend(body, urlOverride){
     input.name = "payload";            // parseRequest_ lo lee como e.parameter.payload
     input.value = JSON.stringify(body);
     form.appendChild(input);
+    var correlation = document.createElement("input");
+    correlation.type = "hidden";
+    correlation.name = "betz_request_id";
+    correlation.value = requestId;
+    form.appendChild(correlation);
     document.body.appendChild(form);
-    form.submit();
+    try { form.submit(); }
+    catch (error) { settled = true; cleanup(); reject(error); }
   });
 }
 
@@ -652,6 +657,24 @@ function postToReceiver(body, urlOverride){
   var result = __betzChain.then(function(){ return betzSend(body, urlOverride); });
   __betzChain = result.catch(function(){}); // el eslabón nunca queda rechazado
   return result;
+}
+
+function retryTemporaryRead(read){
+  // Un solo reintento acotado. Los errores explícitos de acceso/configuración
+  // regresan de inmediato y los envíos de picks no pasan por aquí.
+  return Promise.resolve().then(read).catch(function(error){
+    if (error && error.permanent) throw error;
+    return new Promise(function(resolve){ setTimeout(resolve, 500); }).then(read);
+  });
+}
+
+function readReceiver(body, urlOverride){
+  return retryTemporaryRead(function(){
+    return postToReceiver(body, urlOverride).then(function(out){
+      if (out && out.error_code === "RECEIVER_BUSY") throw new Error("RECEIVER_BUSY");
+      return out;
+    });
+  });
 }
 
 sendBtn.addEventListener("click", function(){
@@ -902,7 +925,8 @@ function revealPicks(canSend){
   if (!revealed){
     revealed = true;
     var sk = document.getElementById("picks-skeleton"); if (sk) sk.style.display = "none";
-    var pc = document.getElementById("picks-content"); if (pc) pc.style.opacity = "1";
+    var pc = document.getElementById("picks-content");
+    if (pc){ pc.removeAttribute("inert"); pc.style.opacity = "1"; }
     organizeGroups();
     prog();
   }
@@ -934,29 +958,42 @@ function updateProfileNavigation(out){
 }
 function loadLatest(options){
   options = options || {};
-  if (options.reset) resetProjectionUi();
-  if (!APPS_SCRIPT_URL){ revealPicks(true); return; }                          // demo o bloqueado sin endpoint
-  if (!TOKEN){ revealPicks(false); showLoadFailure(captureBlockedMessage()); return; }
-  postToReceiver({ action: "load_latest", token: TOKEN, competition_id: COMPETITION_ID, period_id: VIEW_PERIOD_ID })
+  if (options.reset){
+    CAPTURE_READY = PICKS_READY = false;
+    sendBtn.disabled = true;
+    resetProjectionUi();
+  }
+  return readReceiver({ action: "load_latest", token: TOKEN, competition_id: COMPETITION_ID, period_id: VIEW_PERIOD_ID })
   .then(function(out){
-    updateProfileNavigation(out);
-    if (out && out.ok && Array.isArray(out.matches) && out.matches.length){
-      if (out.display_name) document.getElementById("greeting").textContent = "Hola, " + out.display_name;
-      if (out.found && Array.isArray(out.picks) && out.picks.length){ applyPicks(out.picks); showSent(out.received_at); }
-      else acceptCurrentUi();
-      applyMatchStatus(out.matches);
-      revealPicks(VIEW_PERIOD_ID === ACTIVE_PERIOD_ID && out.matches.some(function(m){ return m && m.is_open === true; }));
-      if (typeof options.onLoaded === "function") options.onLoaded(out);
-      return;
+    if (!out || out.ok !== true) throw out || new Error("Respuesta inválida del receptor.");
+    if (out.competition_id !== COMPETITION_ID || out.period_id !== VIEW_PERIOD_ID ||
+        typeof out.user_id !== "string" || !out.user_id){
+      throw new Error("Respuesta inválida del receptor.");
     }
-    revealPicks(false);
-    showLoadFailure(out || "respuesta inválida del receptor");
+    DISPLAY_NAME = typeof out.display_name === "string" ? out.display_name.trim() : "";
+    document.getElementById("greeting").textContent = DISPLAY_NAME ? "Hola, " + DISPLAY_NAME : "Hola";
+    updateProfileNavigation(out);
+    if (options.onIdentified) options.onIdentified();
+    if (!Array.isArray(out.matches) || !out.matches.length){
+      throw new Error("No se pudo cargar la disponibilidad de los partidos.");
+    }
+    if (out.found && Array.isArray(out.picks) && out.picks.length){ applyPicks(out.picks); showSent(out.received_at); }
+    else acceptCurrentUi();
+    applyMatchStatus(out.matches);
+    PICKS_READY = true;
+    CAPTURE_READY = VIEW_PERIOD_ID === ACTIVE_PERIOD_ID && out.matches.some(function(m){ return m && m.is_open === true; });
+    revealPicks(CAPTURE_READY);
+    if (typeof options.onLoaded === "function") options.onLoaded(out);
   })
-  .catch(function(err){ revealPicks(false); showLoadFailure(String(err.message || err)); });
+  .catch(function(error){
+    CAPTURE_READY = PICKS_READY = false;
+    if (options.onIdentified) throw error;
+    showLoadFailure(error);
+  });
 }
 var scheduleRefreshInFlight = false;
 function refreshLiveSchedule(){
-  if (scheduleRefreshInFlight || !APPS_SCRIPT_URL || !TOKEN) return;
+  if (scheduleRefreshInFlight || !PICKS_READY) return;
   scheduleRefreshInFlight = true;
   postToReceiver({ action: "load_latest", token: TOKEN, competition_id: COMPETITION_ID, period_id: VIEW_PERIOD_ID })
     .then(function(out){
@@ -982,17 +1019,100 @@ document.querySelectorAll(".ghead").forEach(function(h){
   });
 });
 (function runSecureBootstrap(){
-  if (!window.BetzBootstrap){ CAPTURE_READY=false; CAPTURE_BLOCK_REASON="BOOTSTRAP_ERROR"; showEnvBanner(captureBlockedMessage()); revealPicks(true); return; }
-  BetzBootstrap.runBootstrap({
-    locationHref: window.location.href,
-    replaceState: function(u){ history.replaceState(null, "", u); },
-    storage: window.localStorage,
-    loadRuntime: function(){ return fetch("betz-runtime.json", { cache:"no-store" }).then(function(r){ if(!r.ok) throw new Error("no runtime"); return r.json(); }); },
-    fetchReceiverInfo: function(url){ return postToReceiver({ action:"receiver_info" }, url); }
-  }).then(function(result){ applyBootstrap(result); loadLatest(); })
-    .catch(function(){ CAPTURE_READY=false; CAPTURE_BLOCK_REASON="BOOTSTRAP_ERROR"; showEnvBanner(captureBlockedMessage()); revealPicks(true); });
+  var greeting = document.getElementById("greeting");
+  var skeleton = document.getElementById("picks-skeleton");
+  var progress = document.getElementById("startup-progress");
+  var retryButton = document.getElementById("retry-identification");
+  var running = false;
+  var storage;
+
+  function showFailure(message, canRetry){
+    skeleton.style.display = "none";
+    sendBtn.hidden = true;
+    retryButton.hidden = !canRetry;
+    showLoadFailure(message);
+    if (window.__betzReady) window.__betzReady();
+  }
+
+  if (!window.BetzBootstrap){
+    greeting.textContent = "BETZ Predict";
+    showFailure("No se pudo iniciar BETZ Predict. Vuelve a abrir tu enlace personal.", false);
+    return;
+  }
+  var incoming = BetzBootstrap.readAndStripKey(window.location.href, function(url){
+    history.replaceState(null, "", url);
+  });
+  try { storage = window.localStorage; } catch (error) {}
+
+  function loadRuntime(){
+    return retryTemporaryRead(function(){
+      var controller = new AbortController();
+      var timeout = setTimeout(function(){ controller.abort(); }, RECEIVER_TIMEOUT_MS);
+      return fetch("betz-runtime.json", { cache:"no-store", signal:controller.signal })
+        .then(function(response){
+          if (response.ok) return response.json();
+          var error = new Error("RUNTIME_UNAVAILABLE");
+          error.permanent = response.status >= 400 && response.status < 500 &&
+            response.status !== 408 && response.status !== 429;
+          throw error;
+        })
+        .finally(function(){ clearTimeout(timeout); });
+    });
+  }
+
+  function identify(){
+    if (running) return;
+    running = true;
+    retryButton.hidden = true;
+    box.style.display = "none";
+    hideEnvBanner();
+    sendBtn.hidden = false;
+    sendBtn.disabled = true;
+    skeleton.style.display = "flex";
+    greeting.textContent = "Identificando…";
+    progress.textContent = "Verificando el acceso…";
+    var identified = false;
+    var slowNotice = setTimeout(function(){
+      progress.textContent = "La conexión está tardando. Seguimos intentando…";
+    }, 6000);
+
+    return BetzBootstrap.runBootstrap({
+      incoming: incoming,
+      storage: storage,
+      loadRuntime: loadRuntime,
+      fetchReceiverInfo: function(url){ return readReceiver({ action:"receiver_info" }, url); }
+    }).then(function(result){
+      if (result.status !== "READY"){
+        CAPTURE_BLOCK_REASON = result.reason;
+        var missing = result.status === "NEEDS_LINK";
+        var canRetry = /^(HANDSHAKE_UNAVAILABLE|RUNTIME_MISSING|PERIOD_UNSUPPORTED)$/.test(result.reason);
+        greeting.textContent = missing ? "Hola, Invitado" : "BETZ Predict";
+        showFailure(canRetry ? "No pudimos verificar el acceso. Intenta de nuevo." : captureBlockedMessage(), canRetry);
+        return;
+      }
+      CAPTURE_BLOCK_REASON = "";
+      applyBootstrap(result);
+      progress.textContent = "Cargando tus predicciones…";
+      return loadLatest({
+        onIdentified: function(){
+          identified = true;
+          BetzBootstrap.rememberVerifiedToken(storage, result.token_storage_key, TOKEN);
+        }
+      });
+    }).catch(function(error){
+      if (!identified) greeting.textContent = "BETZ Predict";
+      var invalidToken = error && error.error_code === "INVALID_TOKEN";
+      showFailure(invalidToken ? error : identified ? "No pudimos cargar tus predicciones. Intenta de nuevo." :
+        "No pudimos verificar el acceso. Intenta de nuevo.", !invalidToken);
+    }).finally(function(){
+      clearTimeout(slowNotice);
+      running = false;
+    });
+  }
+
+  retryButton.addEventListener("click", identify);
+  identify();
 })();
-setTimeout(function(){ if (!revealed){ revealPicks(false); showLoadFailure("tiempo de espera agotado"); } }, 6000);
 </script>
 <script>
 (function(){

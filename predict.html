@@ -168,7 +168,7 @@
 
   <div class="pad" style="padding-top:6px;padding-bottom:6px;">
     <button id="send" class="send" disabled>Enviar predicciones</button>
-    <button id="retry-identification" class="send" hidden>Reintentar identificación</button>
+    <button id="retry-identification" class="send" hidden>Volver a intentar</button>
     <div id="status" class="status" role="status"></div>
   </div>
   <p class="disclaimer">BETZ no está afiliada ni patrocinada por la NFL. Los nombres y colores pertenecen a sus respectivos equipos.</p>
@@ -1087,7 +1087,7 @@ document.querySelectorAll(".ghead").forEach(function(h){
         var missing = result.status === "NEEDS_LINK";
         var canRetry = /^(HANDSHAKE_UNAVAILABLE|RUNTIME_MISSING|PERIOD_UNSUPPORTED)$/.test(result.reason);
         greeting.textContent = missing ? "Hola, Invitado" : "BETZ Predict";
-        showFailure(canRetry ? "No pudimos verificar el acceso. Intenta de nuevo." : captureBlockedMessage(), canRetry);
+        showFailure(canRetry ? "No pudimos cargar tus picks." : captureBlockedMessage(), canRetry);
         return;
       }
       CAPTURE_BLOCK_REASON = "";
@@ -1102,8 +1102,7 @@ document.querySelectorAll(".ghead").forEach(function(h){
     }).catch(function(error){
       if (!identified) greeting.textContent = "BETZ Predict";
       var invalidToken = error && error.error_code === "INVALID_TOKEN";
-      showFailure(invalidToken ? error : identified ? "No pudimos cargar tus predicciones. Intenta de nuevo." :
-        "No pudimos verificar el acceso. Intenta de nuevo.", !invalidToken);
+      showFailure(invalidToken ? error : "No pudimos cargar tus picks.", !invalidToken);
     }).finally(function(){
       clearTimeout(slowNotice);
       running = false;

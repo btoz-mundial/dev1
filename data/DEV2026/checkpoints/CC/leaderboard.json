@@ -1,0 +1,42 @@
+{
+  "competition_id": "DEV2026",
+  "cursor": "CC02",
+  "leaderboard": [
+    {
+      "user_id": "ALICE",
+      "display_name": "Alice",
+      "total_points": 31,
+      "rank": 1
+    },
+    {
+      "user_id": "DANI",
+      "display_name": "Dani",
+      "total_points": 24,
+      "rank": 2
+    },
+    {
+      "user_id": "PACO",
+      "display_name": "Paco",
+      "total_points": 21,
+      "rank": 3
+    },
+    {
+      "user_id": "CARLA",
+      "display_name": "Carla",
+      "total_points": 20,
+      "rank": 4
+    },
+    {
+      "user_id": "DEV_BTOZ",
+      "display_name": "BTOZ",
+      "total_points": 18,
+      "rank": 5
+    },
+    {
+      "user_id": "EVA",
+      "display_name": "Eva",
+      "total_points": 9,
+      "rank": 6
+    }
+  ]
+}

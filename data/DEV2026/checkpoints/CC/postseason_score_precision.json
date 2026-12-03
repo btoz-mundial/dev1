@@ -1,0 +1,257 @@
+{
+  "competition_id": "DEV2026",
+  "season_type": "Conference Championship",
+  "week": 1,
+  "modifier_id": "postseason_score_precision_modifier",
+  "points": {
+    "away_score_exact": 1,
+    "home_score_exact": 1,
+    "exact_scoreline_bonus": 1
+  },
+  "applicable_match_count": 2,
+  "evaluated_match_count": 2,
+  "period_complete": true,
+  "active": true,
+  "players": [
+    {
+      "user_id": "ALICE",
+      "display_name": "Alice",
+      "participated": true,
+      "points_awarded": 2,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 24,
+          "predicted_home_score": 35,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": true,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 1,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 1
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 30,
+          "predicted_home_score": 27,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": true,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 1,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 1
+        }
+      ]
+    },
+    {
+      "user_id": "CARLA",
+      "display_name": "Carla",
+      "participated": true,
+      "points_awarded": 0,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 30,
+          "predicted_home_score": 25,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": false,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 35,
+          "predicted_home_score": 24,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        }
+      ]
+    },
+    {
+      "user_id": "DANI",
+      "display_name": "Dani",
+      "participated": true,
+      "points_awarded": 0,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 23,
+          "predicted_home_score": 31,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 31,
+          "predicted_home_score": 25,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        }
+      ]
+    },
+    {
+      "user_id": "DEV_BTOZ",
+      "display_name": "BTOZ",
+      "participated": true,
+      "points_awarded": 0,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 20,
+          "predicted_home_score": 31,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 31,
+          "predicted_home_score": 25,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        }
+      ]
+    },
+    {
+      "user_id": "EVA",
+      "display_name": "Eva",
+      "participated": true,
+      "points_awarded": 0,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 28,
+          "predicted_home_score": 22,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": false,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 18,
+          "predicted_home_score": 29,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": false,
+          "precision_evidence_complete": true,
+          "away_score_exact": false,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 0,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 0
+        }
+      ]
+    },
+    {
+      "user_id": "PACO",
+      "display_name": "Paco",
+      "participated": true,
+      "points_awarded": 4,
+      "matches": [
+        {
+          "match_id": "CC01",
+          "predicted_away_score": 24,
+          "predicted_home_score": 23,
+          "official_away_score": 24,
+          "official_home_score": 27,
+          "winner_pick_correct": false,
+          "precision_evidence_complete": true,
+          "away_score_exact": true,
+          "home_score_exact": false,
+          "exact_scoreline": false,
+          "away_score_points": 1,
+          "home_score_points": 0,
+          "exact_scoreline_bonus_points": 0,
+          "modifier_points_awarded": 1
+        },
+        {
+          "match_id": "CC02",
+          "predicted_away_score": 30,
+          "predicted_home_score": 26,
+          "official_away_score": 30,
+          "official_home_score": 26,
+          "winner_pick_correct": true,
+          "precision_evidence_complete": true,
+          "away_score_exact": true,
+          "home_score_exact": true,
+          "exact_scoreline": true,
+          "away_score_points": 1,
+          "home_score_points": 1,
+          "exact_scoreline_bonus_points": 1,
+          "modifier_points_awarded": 3
+        }
+      ]
+    }
+  ]
+}

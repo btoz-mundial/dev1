@@ -1,7 +1,7 @@
 {
   "competition_id": "DEV2026",
-  "current_period_id": "DIV",
-  "default_checkpoint": "DIV",
+  "current_period_id": "CC",
+  "default_checkpoint": "CC",
   "calendar": [
     {
       "period_id": "REG-1",
@@ -106,7 +106,7 @@
     {
       "period_id": "CC",
       "period_ordinal": 21,
-      "available": false
+      "available": true
     },
     {
       "period_id": "SB",
@@ -128,6 +128,13 @@
       "closing_match_id": "DIV04",
       "closing_sort_order": 282,
       "hash": "047f6f0b00e246666859cf3bdd79c7f68138d3e4a9ddff7969c97cece030ebd3"
+    },
+    {
+      "period_id": "CC",
+      "period_ordinal": 21,
+      "closing_match_id": "CC02",
+      "closing_sort_order": 284,
+      "hash": "8d782ab40b11b9bb5852a366d0c18fbc3c6ce595e66ecae11159b0eda0927b4e"
     }
   ]
 }

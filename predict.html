@@ -341,7 +341,7 @@ function cardEl(m, periodIndex){
     + '<div class="matchseq">Partido '+periodIndex+' de '+PERIOD_MATCHES.length+(m.ko?(' · '+koLabel(m.ko)):'')+'</div>'
     + '<div class="mlabels"><span class="mlab">Visitante</span><span class="mlab-sp-vs" aria-hidden="true">vs</span><span class="mlab">Local</span><span class="mlab-sp-pin" aria-hidden="true"></span></div>'+'<div class="mrow">'+pill(m.a,"A")+'<span class="vs">vs</span>'+pill(m.h,"H")+'<button class="lockbtn" aria-label="Fijar partido">'+icon("pin",17,"")+'</button></div>'
     + '<div class="lockcap">tu partido fijado · pronostica el marcador exacto (tu equipo debe quedar arriba)</div>'
-    + '<div class="postscorecap">playoffs · el marcador es obligatorio y puede sumar puntos aunque falles al ganador real</div>'
+    + '<div class="postscorecap">playoffs · captura el marcador para elegir al ganador. Puedes sumar por precisión aunque falles al ganador real.</div>'
     + '<div class="lockscore"><label class="scorefield" data-side="A"><span class="sc-mono" style="background:'+TEAMS[m.a].c+';">'+TEAMS[m.a].a+'</span><input type="number" inputmode="numeric" min="0" step="1" data-score="A" placeholder="0" aria-label="Marcador '+TEAMS[m.a].a+'"></label><span class="scoredash">–</span><label class="scorefield" data-side="H"><span class="sc-mono" style="background:'+TEAMS[m.h].c+';">'+TEAMS[m.h].a+'</span><input type="number" inputmode="numeric" min="0" step="1" data-score="H" placeholder="0" aria-label="Marcador '+TEAMS[m.h].a+'"></label></div>'
     + '<div class="lockwarn"></div>'
     + '</div>';
@@ -397,9 +397,12 @@ function edited(){
 
 function selectTeam(t){
   var r = t.parentNode;
-  r.querySelectorAll(".team").forEach(function(x){ x.classList.remove("on"); x.style.background=""; x.style.color=""; x.style.borderColor=""; var m=x.querySelector(".mono"); m.style.background=m.getAttribute("data-c"); m.style.color="#fff"; });
+  clearTeamSelection(r);
   var c = t.getAttribute("data-c"); t.classList.add("on"); t.style.background=c; t.style.color="#fff"; t.style.borderColor=c;
   var mo = t.querySelector(".mono"); mo.style.background="#fff"; mo.style.color=c;
+}
+function clearTeamSelection(r){
+  r.querySelectorAll(".team").forEach(function(x){ x.classList.remove("on"); x.style.background=""; x.style.color=""; x.style.borderColor=""; var m=x.querySelector(".mono"); m.style.background=m.getAttribute("data-c"); m.style.color="#fff"; });
 }
 function markLockWinner(card){
   card.querySelectorAll(".scorefield").forEach(function(sf){ sf.classList.remove("won"); });
@@ -416,15 +419,19 @@ function validateLockScore(card){
   var lock = card.querySelector(".lockbtn").classList.contains("on");
   var chosen = card.querySelector(".team.on");
   var hI = card.querySelector('[data-score="H"]'), aI = card.querySelector('[data-score="A"]');
-  if (!lock || !chosen || hI.value === "" || aI.value === "") return;   // incompleto → neutral
+  if ((!lock && !isPostseasonPeriod(VIEW_PERIOD_ID)) || hI.value === "" || aI.value === "") return;
+  if (!chosen && !isPostseasonPeriod(VIEW_PERIOD_ID)) return;
   var h = Number(hI.value), a = Number(aI.value);
-  var side = chosen.getAttribute("data-pick");
-  var pickName = chosen.querySelector(".mono").textContent;
-  var pickScore = side === "H" ? h : a, otherScore = side === "H" ? a : h;
   if (h === a){
     card.querySelectorAll(".scorefield").forEach(function(sf){ sf.classList.add("err"); });
     warn.className = "lockwarn show bad"; warn.textContent = "Empate no válido · tu marcador debe dar un ganador.";
-  } else if (pickScore <= otherScore){
+    return;
+  }
+  if (!chosen) return;
+  var side = chosen.getAttribute("data-pick");
+  var pickName = chosen.querySelector(".mono").textContent;
+  var pickScore = side === "H" ? h : a, otherScore = side === "H" ? a : h;
+  if (pickScore <= otherScore){
     card.querySelector('.scorefield[data-side="'+side+'"]').classList.add("err");
     warn.className = "lockwarn show bad"; warn.textContent = "El marcador debe dar ganador a " + pickName + " (tu pick).";
   } else {
@@ -432,11 +439,14 @@ function validateLockScore(card){
   }
 }
 function syncPickFromScore(card){
-  if (!card.querySelector(".lockbtn").classList.contains("on")) return;
+  var postseason = isPostseasonPeriod(VIEW_PERIOD_ID);
+  if (!postseason && !card.querySelector(".lockbtn").classList.contains("on")) return;
   var hI=card.querySelector('[data-score="H"]'), aI=card.querySelector('[data-score="A"]');
-  if (hI.value==="" || aI.value==="") return;
   var h=Number(hI.value), a=Number(aI.value);
-  if (h===a) return;                                   // empate → no auto-elige, se avisa
+  if (hI.value === "" || aI.value === "" || !Number.isSafeInteger(h) || !Number.isSafeInteger(a) || h < 0 || a < 0 || h === a){
+    if (postseason){ clearTeamSelection(card); markLockWinner(card); }
+    return;
+  }
   var winSide = h>a ? "H" : "A";
   var current = card.querySelector(".team.on");
   if (!current || current.getAttribute("data-pick")!==winSide){
@@ -465,6 +475,7 @@ function setLock(card, on){
 }
 function bindCardInteractions(){
   document.querySelectorAll(".team").forEach(function(t){
+    if (isPostseasonPeriod(VIEW_PERIOD_ID)){ t.style.cursor = "default"; return; }
     t.addEventListener("click", function(){ var mc=this.closest(".mcard"); if (mc.classList.contains("frozen")) return; selectTeam(this); resetScoreIfContradicts(mc); markLockWinner(mc); validateLockScore(mc); edited(); });
   });
   document.querySelectorAll(".lockbtn").forEach(function(b){
@@ -684,6 +695,12 @@ sendBtn.addEventListener("click", function(){
 
   var picks = collectPicks();
   if (isPostseasonPeriod(ACTIVE_PERIOD_ID)){
+    var invalidDraft = Array.from(document.querySelectorAll(".mcard:not(.frozen)")).some(function(card){
+      var home = card.querySelector('[data-score="H"]').value;
+      var away = card.querySelector('[data-score="A"]').value;
+      return (home !== "" || away !== "") && !card.querySelector(".team.on");
+    });
+    if (invalidDraft){ showError("completa los marcadores iniciados con puntos enteros y sin empate"); return; }
     var incomplete = picks.find(function(p){
       return !Number.isInteger(p.predicted_home_score) || p.predicted_home_score < 0 ||
         !Number.isInteger(p.predicted_away_score) || p.predicted_away_score < 0;
@@ -767,10 +784,10 @@ function applyPicks(picks){
       : null;
     if (!teamEl && (p.pick === "H" || p.pick === "A")) teamEl = card.querySelector('.team[data-pick="'+p.pick+'"]');
     if (teamEl) selectTeam(teamEl);
-    if (p.lock){
-      setLock(card, true);
-      if (Number.isInteger(p.predicted_home_score)) card.querySelector('[data-score="H"]').value = p.predicted_home_score;
-      if (Number.isInteger(p.predicted_away_score)) card.querySelector('[data-score="A"]').value = p.predicted_away_score;
+    if (p.lock) setLock(card, true);
+    if (p.lock || isPostseasonPeriod(VIEW_PERIOD_ID)){
+      card.querySelector('[data-score="H"]').value = Number.isInteger(p.predicted_home_score) ? p.predicted_home_score : "";
+      card.querySelector('[data-score="A"]').value = Number.isInteger(p.predicted_away_score) ? p.predicted_away_score : "";
       validateLockScore(card);
     }
   });

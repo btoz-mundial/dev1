@@ -1,0 +1,426 @@
+{
+  "contract_type": "scoring_period_results",
+  "contract_version": "1.0",
+  "competition_id": "DEV2026",
+  "cursor": "DIV04",
+  "periods": [
+    {
+      "period_id": "273_WC01",
+      "season_type": "Wild Card",
+      "week": 1,
+      "period_cursor": "WC06",
+      "applicable_match_count": 6,
+      "evaluated_match_count": 6,
+      "resolution": {
+        "steps": [
+          {
+            "criterion_id": "period_score",
+            "outcome": "resolved",
+            "remaining_user_ids": [
+              "ALICE"
+            ]
+          }
+        ],
+        "winner_ids": [
+          "ALICE"
+        ],
+        "prize_split": false
+      },
+      "players": [
+        {
+          "user_id": "ALICE",
+          "display_name": "Alice",
+          "participated": true,
+          "score_rank": 1,
+          "weekly_winner": true,
+          "score": {
+            "component_points": 7,
+            "modifier_points": 4,
+            "total_points": 11,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 3
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC05",
+            "winner_correct": true,
+            "predicted_home_score": 15,
+            "predicted_away_score": 30,
+            "predicted_total_points": 45,
+            "actual_total_points": 46,
+            "total_points_distance": 1
+          }
+        },
+        {
+          "user_id": "DANI",
+          "display_name": "Dani",
+          "participated": true,
+          "score_rank": 2,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 7,
+            "modifier_points": 2,
+            "total_points": 9,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC05",
+            "winner_correct": true,
+            "predicted_home_score": 15,
+            "predicted_away_score": 30,
+            "predicted_total_points": 45,
+            "actual_total_points": 46,
+            "total_points_distance": 1
+          }
+        },
+        {
+          "user_id": "CARLA",
+          "display_name": "Carla",
+          "participated": true,
+          "score_rank": 3,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 6,
+            "modifier_points": 2,
+            "total_points": 8,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC05",
+            "winner_correct": true,
+            "predicted_home_score": 15,
+            "predicted_away_score": 30,
+            "predicted_total_points": 45,
+            "actual_total_points": 46,
+            "total_points_distance": 1
+          }
+        },
+        {
+          "user_id": "PACO",
+          "display_name": "Paco",
+          "participated": true,
+          "score_rank": 3,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 6,
+            "modifier_points": 2,
+            "total_points": 8,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC05",
+            "winner_correct": true,
+            "predicted_home_score": 15,
+            "predicted_away_score": 30,
+            "predicted_total_points": 45,
+            "actual_total_points": 46,
+            "total_points_distance": 1
+          }
+        },
+        {
+          "user_id": "DEV_BTOZ",
+          "display_name": "BTOZ",
+          "participated": true,
+          "score_rank": 5,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 7,
+            "modifier_points": 1,
+            "total_points": 8,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC04",
+            "winner_correct": true,
+            "predicted_home_score": 28,
+            "predicted_away_score": 24,
+            "predicted_total_points": 52,
+            "actual_total_points": 59,
+            "total_points_distance": 7
+          }
+        },
+        {
+          "user_id": "EVA",
+          "display_name": "Eva",
+          "participated": true,
+          "score_rank": 6,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 6,
+            "modifier_points": 1,
+            "total_points": 7,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "WC05",
+            "winner_correct": true,
+            "predicted_home_score": 15,
+            "predicted_away_score": 30,
+            "predicted_total_points": 45,
+            "actual_total_points": 46,
+            "total_points_distance": 1
+          }
+        }
+      ]
+    },
+    {
+      "period_id": "279_DIV01",
+      "season_type": "Divisional",
+      "week": 1,
+      "period_cursor": "DIV04",
+      "applicable_match_count": 4,
+      "evaluated_match_count": 4,
+      "resolution": {
+        "steps": [
+          {
+            "criterion_id": "period_score",
+            "outcome": "resolved",
+            "remaining_user_ids": [
+              "ALICE"
+            ]
+          }
+        ],
+        "winner_ids": [
+          "ALICE"
+        ],
+        "prize_split": false
+      },
+      "players": [
+        {
+          "user_id": "ALICE",
+          "display_name": "Alice",
+          "participated": true,
+          "score_rank": 1,
+          "weekly_winner": true,
+          "score": {
+            "component_points": 5,
+            "modifier_points": 9,
+            "total_points": 14,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 8
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV01",
+            "winner_correct": true,
+            "predicted_home_score": 30,
+            "predicted_away_score": 27,
+            "predicted_total_points": 57,
+            "actual_total_points": 57,
+            "total_points_distance": 0
+          }
+        },
+        {
+          "user_id": "DANI",
+          "display_name": "Dani",
+          "participated": true,
+          "score_rank": 2,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 5,
+            "modifier_points": 6,
+            "total_points": 11,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 5
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV04",
+            "winner_correct": true,
+            "predicted_home_score": 19,
+            "predicted_away_score": 22,
+            "predicted_total_points": 41,
+            "actual_total_points": 41,
+            "total_points_distance": 0
+          }
+        },
+        {
+          "user_id": "CARLA",
+          "display_name": "Carla",
+          "participated": true,
+          "score_rank": 3,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 2,
+            "modifier_points": 7,
+            "total_points": 9,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 6
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV03",
+            "winner_correct": true,
+            "predicted_home_score": 28,
+            "predicted_away_score": 17,
+            "predicted_total_points": 45,
+            "actual_total_points": 45,
+            "total_points_distance": 0
+          }
+        },
+        {
+          "user_id": "PACO",
+          "display_name": "Paco",
+          "participated": true,
+          "score_rank": 4,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 2,
+            "modifier_points": 5,
+            "total_points": 7,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              },
+              {
+                "modifier_id": "postseason_score_precision_modifier",
+                "points_awarded": 4
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV01",
+            "winner_correct": false,
+            "predicted_home_score": 24,
+            "predicted_away_score": 27,
+            "predicted_total_points": 51,
+            "actual_total_points": 57,
+            "total_points_distance": 6
+          }
+        },
+        {
+          "user_id": "DEV_BTOZ",
+          "display_name": "BTOZ",
+          "participated": true,
+          "score_rank": 5,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 5,
+            "modifier_points": 1,
+            "total_points": 6,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV03",
+            "winner_correct": true,
+            "predicted_home_score": 27,
+            "predicted_away_score": 14,
+            "predicted_total_points": 41,
+            "actual_total_points": 45,
+            "total_points_distance": 4
+          }
+        },
+        {
+          "user_id": "EVA",
+          "display_name": "Eva",
+          "participated": true,
+          "score_rank": 6,
+          "weekly_winner": false,
+          "score": {
+            "component_points": 0,
+            "modifier_points": 1,
+            "total_points": 1,
+            "modifiers": [
+              {
+                "modifier_id": "random_group_modifier",
+                "points_awarded": 1
+              }
+            ]
+          },
+          "lock_match": {
+            "eligible": true,
+            "match_id": "DIV02",
+            "winner_correct": false,
+            "predicted_home_score": 28,
+            "predicted_away_score": 18,
+            "predicted_total_points": 46,
+            "actual_total_points": 45,
+            "total_points_distance": 1
+          }
+        }
+      ]
+    }
+  ]
+}

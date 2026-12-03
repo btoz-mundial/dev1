@@ -296,6 +296,7 @@ var FIXTURE={"REG-1":[{"m":"REG001","so":1,"h":"SEA","a":"NE","ko":"2026-09-09T2
 FIXTURE["WC"]=[{"m":"WC01","so":273,"h":"CAR","a":"LAR","ko":"2027-01-16T01:10Z"},{"m":"WC02","so":274,"h":"CHI","a":"GB","ko":"2027-01-16T04:40Z"},{"m":"WC03","so":275,"h":"JAX","a":"BUF","ko":"2027-01-16T21:40Z"},{"m":"WC04","so":276,"h":"PHI","a":"SF","ko":"2027-01-17T01:10Z"},{"m":"WC05","so":277,"h":"NE","a":"LAC","ko":"2027-01-17T04:55Z"},{"m":"WC06","so":278,"h":"PIT","a":"HOU","ko":"2027-01-18T04:55Z"}];
 FIXTURE["DIV"]=[{"m":"DIV01","so":279,"h":"DEN","a":"BUF","ko":"2027-01-23T01:10Z"},{"m":"DIV02","so":280,"h":"SEA","a":"SF","ko":"2027-01-23T04:40Z"},{"m":"DIV03","so":281,"h":"NE","a":"HOU","ko":"2027-01-23T23:40Z"},{"m":"DIV04","so":282,"h":"CHI","a":"LAR","ko":"2027-01-24T03:10Z"}];
 FIXTURE["CC"]=[{"m":"CC01","so":283,"h":"DEN","a":"NE","ko":"2027-01-30T23:40Z"},{"m":"CC02","so":284,"h":"SEA","a":"LAR","ko":"2027-01-31T03:10Z"}];
+FIXTURE["SB"]=[{"m":"SB01","so":285,"h":"NE","a":"SEA","ko":"2027-02-14T03:10Z"}];
 var PERIOD_MATCHES = [];
 function periodOrdinal(periodId){ var match=/^REG-(\d+)$/.exec(periodId || ""); return match ? Number(match[1]) : ({WC:19,DIV:20,CC:21,SB:22}[periodId] || null); }
 function isPostseasonPeriod(periodId){ return ["WC","DIV","CC","SB"].indexOf(periodId) !== -1; }
